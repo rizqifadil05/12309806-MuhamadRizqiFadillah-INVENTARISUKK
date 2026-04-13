@@ -1,0 +1,45 @@
+@extends('layouts.admin')
+
+@section('content')
+
+<h2 class="text-2xl font-bold mb-4">Tambah Kategori</h2>
+
+@if ($errors->any())
+<div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4">
+    <ul>
+        @foreach ($errors->all() as $error)
+        <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<form action="/admin/categories" method="POST" class="bg-white p-6 rounded shadow">
+    @csrf
+
+    <div class="mb-4">
+        <label>Nama Kategori <span class="text-red-500">*</span></label>
+        <input type="text" name="name" class="w-full border p-2 rounded @error('name') border-red-500 @enderror" value="{{ old('name') }}" required>
+        @error('name')
+        <span class="text-red-500 text-sm">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <div class="mb-4">
+        <label>Divisi <span class="text-red-500">*</span></label>
+        <select name="division" class="w-full border p-2 rounded @error('division') border-red-500 @enderror" required>
+            <option value="">-- Pilih Divisi --</option>
+            <option value="TEFA" @selected(old('division') == 'TEFA')>TEFA</option>
+            <option value="SARPRAS" @selected(old('division') == 'SARPRAS')>SARPRAS</option>
+        </select>
+        @error('division')
+        <span class="text-red-500 text-sm">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">
+        Simpan
+    </button>
+</form>
+
+@endsection
