@@ -35,7 +35,7 @@
         </div>
 
         <!-- Grid biar rapi -->
-        <div class="grid grid-cols-3 gap-4">
+        <div class="grid grid-cols-2 gap-4">
 
             <!-- Stok -->
             <div>
@@ -50,14 +50,6 @@
                 <label class="block mb-1 font-semibold">Barang Rusak</label>
                 <input type="number" name="total_repaired"
                     value="{{ $item->total_repaired }}"
-                    class="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-
-            <!-- Dipinjam -->
-            <div>
-                <label class="block mb-1 font-semibold">Barang Dipinjam</label>
-                <input type="number" name="total_borrowed"
-                    value="{{ $item->total_borrowed }}"
                     class="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
 
