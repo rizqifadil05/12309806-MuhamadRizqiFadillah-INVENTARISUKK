@@ -10,6 +10,12 @@
         <p>{{ $message }}</p>
     </div>
     @endif
+    
+    @if ($message = Session::get('error'))
+    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4">
+        <p>{{ $message }}</p>
+    </div>
+    @endif
 
     <div class="flex gap-2">
         <a href="/staff/borrowed-items/create" class="bg-blue-600 text-white px-4 py-2 rounded">
@@ -73,7 +79,7 @@
                             @csrf
                             @method('DELETE')
                             <button class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600"
-                                    onclick="return confirm('Yakin ingin menghapus?')">
+                                    onclick="return confirm('Yakin ingin menghapus riwayat peminjaman ini?')">
                                 Hapus
                             </button>
                         </form>

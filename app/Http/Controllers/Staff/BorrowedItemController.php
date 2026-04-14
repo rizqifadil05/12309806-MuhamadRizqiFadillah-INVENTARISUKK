@@ -21,14 +21,12 @@ class BorrowedItemController extends Controller
         return view('staff.borrowed_items.index', compact('borrowed'));
     }
 
-    
     public function create()
     {
         $items = ItemStock::with('category')->get();
         return view('staff.borrowed_items.create', compact('items'));
     }
 
-    
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -40,10 +38,8 @@ class BorrowedItemController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        
         $itemStock = ItemStock::findOrFail($validated['item_id']);
 
-        
         if ($validated['total_item'] > $itemStock->available_stock) {
             return back()
                 ->withErrors([
@@ -54,11 +50,8 @@ class BorrowedItemController extends Controller
 
         $validated['staff_id'] = Auth::id();
 
-        
         BorrowedItem::create($validated);
 
-        
-        $itemStock->decrement('total_stock', $validated['total_item']);
         $itemStock->increment('total_borrowed', $validated['total_item']);
 
         return redirect('/staff/borrowed-items')
@@ -69,65 +62,22 @@ class BorrowedItemController extends Controller
     {
         $borrowed = BorrowedItem::findOrFail($id);
 
-       
         if ($borrowed->staff_id !== Auth::id()) {
             abort(403);
         }
 
-       
-        $itemStock = ItemStock::findOrFail($borrowed->item_id);
-
-        
-        $itemStock->increment('total_stock', $borrowed->total_item);
-        $itemStock->decrement('total_borrowed', $borrowed->total_item);
+        if (!$borrowed->returned) {
+            return back()->with('error', 'Data peminjaman belum dikembalikan sehingga tidak bisa dihapus.');
+        }
 
         $borrowed->delete();
 
         return redirect('/staff/borrowed-items')
-            ->with('success', 'Data peminjaman berhasil dihapus. Stok barang dikembalikan.');
+            ->with('success', 'Data riwayat peminjaman berhasil dihapus.');
     }
 
     public function export()
     {
-        $borrowed = BorrowedItem::where('staff_id', Auth::id())
-            ->with(['item', 'returned'])
-            ->latest()
-            ->get();
-
-        $filename = 'Peminjaman Barang.csv';
-
-        return response()->streamDownload(function () use ($borrowed) {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'No',
-                'Nama Barang',
-                'Kategori',
-                'Jumlah',
-                'Nama Peminjam',
-                'Tanggal',
-                'Jam Peminjaman',
-                'Keterangan',
-                'Status',
-            ]);
-
-            foreach ($borrowed->values() as $index => $b) {
-                fputcsv($handle, [
-                    $index + 1,
-                    $b->item->item_name,
-                    $b->item->category->name,
-                    $b->total_item,
-                    $b->name_of_borrower,
-                    $b->date,
-                    $b->borrow_time ?? '-',
-                    $b->notes ?? '-',
-                    $b->returned ? 'Sudah Dikembalikan' : 'Belum Dikembalikan',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\BorrowedItemsExport, 'Peminjaman_Barang.xlsx');
     }
 }

@@ -45,6 +45,14 @@
                 </a>
             </li>
 
+            <li class="mt-4 pt-4 border-t border-blue-600">
+                <span class="block px-2 text-sm text-blue-300 font-semibold mb-2">User</span>
+                <a href="/staff/users/staff"
+                   class="block p-2 rounded hover:bg-blue-500">
+                    Role Staff
+                </a>
+            </li>
+
         </ul>
 
     </div>

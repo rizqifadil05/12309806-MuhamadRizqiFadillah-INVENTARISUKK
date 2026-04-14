@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Staff\BorrowedItemController as StaffBorrowedItemController;
 use App\Http\Controllers\Staff\ItemController as StaffItemController;
 use App\Http\Controllers\Staff\ReturnedItemController as StaffReturnedItemController;
+use App\Http\Controllers\Staff\UserController as StaffUserController;
 
 Route::get('/', function () {
     return view('landing');
@@ -17,7 +18,7 @@ Route::get('/', function () {
 
 Route::get('/login', function () {
     return view('auth.login');
-});
+})->name('login');
 
 Route::post('/login', function (Request $request) {
     $credentials = $request->only('email', 'password');
@@ -37,28 +38,15 @@ Route::post('/login', function (Request $request) {
     return back()->with('error', 'Email atau password salah');
 });
 
-Route::get('/admin/dashboard', function () {
-    if (!Auth::check() || Auth::user()->role !== 'admin') {
-        abort(403);
-    }
-
-    return view('admin.dashboard');
-});
-
-Route::get('/staff/dashboard', function () {
-    if (!Auth::check() || Auth::user()->role !== 'staff') {
-        abort(403);
-    }
-
-    return view('staff.dashboard');
-});
-
 Route::post('/logout', function () {
     Auth::logout();
     return redirect('/login');
 });
 
-Route::prefix('admin')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard');
+    });
 
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/categories/create', [CategoryController::class, 'create']);
@@ -66,19 +54,17 @@ Route::prefix('admin')->group(function () {
     Route::get('/categories/{id}/edit', [CategoryController::class, 'edit']);
     Route::put('/categories/{id}', [CategoryController::class, 'update']);
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
-
     Route::get('/categories/export', [CategoryController::class, 'export']);
 
-     Route::get('/items', [ItemController::class, 'index']);
+    Route::get('/items', [ItemController::class, 'index']);
     Route::get('/items/create', [ItemController::class, 'create']);
     Route::post('/items', [ItemController::class, 'store']);
     Route::get('/items/{id}/edit', [ItemController::class, 'edit']);
     Route::put('/items/{id}', [ItemController::class, 'update']);
     Route::delete('/items/{id}', [ItemController::class, 'destroy']);
-
     Route::get('/items/export', [ItemController::class, 'export']);
 
-     Route::get('/users/admin', [UserController::class, 'adminIndex']);
+    Route::get('/users/admin', [UserController::class, 'adminIndex']);
     Route::get('/users/admin/create', [UserController::class, 'adminCreate']);
     Route::post('/users/admin', [UserController::class, 'adminStore']);
     Route::get('/users/admin/{id}/edit', [UserController::class, 'adminEdit']);
@@ -93,11 +79,15 @@ Route::prefix('admin')->group(function () {
     Route::put('/users/staff/{id}', [UserController::class, 'staffUpdate']);
     Route::delete('/users/staff/{id}', [UserController::class, 'staffDestroy']);
     Route::get('/users/staff/export', [UserController::class, 'staffExport']);
+
+    Route::get('/borrowed-items', [BorrowedItemController::class, 'index']);
 });
 
-Route::get('/admin/borrowed-items', [BorrowedItemController::class, 'index']);
+Route::prefix('staff')->middleware(['auth', 'role:staff'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('staff.dashboard');
+    });
 
-Route::prefix('staff')->middleware('auth')->group(function () {
     Route::get('/items', [StaffItemController::class, 'index']);
 
     Route::get('/borrowed-items', [StaffBorrowedItemController::class, 'index']);
@@ -111,4 +101,12 @@ Route::prefix('staff')->middleware('auth')->group(function () {
     Route::post('/returned-items', [StaffReturnedItemController::class, 'store']);
     Route::delete('/returned-items/{id}', [StaffReturnedItemController::class, 'destroy']);
     Route::get('/returned-items/export', [StaffReturnedItemController::class, 'export']);
+
+    Route::get('/users/staff', [StaffUserController::class, 'index']);
+    Route::get('/users/staff/create', [StaffUserController::class, 'create']);
+    Route::post('/users/staff', [StaffUserController::class, 'store']);
+    Route::get('/users/staff/{id}/edit', [StaffUserController::class, 'edit']);
+    Route::put('/users/staff/{id}', [StaffUserController::class, 'update']);
+    Route::delete('/users/staff/{id}', [StaffUserController::class, 'destroy']);
+    Route::get('/users/staff/export', [StaffUserController::class, 'export']);
 });

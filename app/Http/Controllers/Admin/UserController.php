@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Hash;
 class UserController extends Controller
 {
 
-    // ==================== ADMIN USERS ====================
     public function adminIndex()
     {
         $users = User::where('role', 'admin')->get();
@@ -75,7 +74,6 @@ class UserController extends Controller
             'email' => $validated['email'],
         ];
 
-        // Jika password diisi, tambahkan ke update data
         if (!empty($validated['password'])) {
             $updateData['password'] = Hash::make($validated['password']);
             $updateData['password_changed'] = true;
@@ -94,21 +92,10 @@ class UserController extends Controller
 
     public function adminExport()
     {
-        $users = User::where('role', 'admin')->get();
-
-        $csv = "Nama,Email,Password\n";
-        foreach ($users as $u) {
-            $passwordDisplay = $u->password_changed ? 'Password telah diubah' : $u->initial_password;
-            $csv .= "{$u->name},{$u->email},\"$passwordDisplay\"\n";
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename=admin.csv');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AdminRoleAdminExport, 'Kelola_Admin.xlsx');
     }
 
 
-    // ==================== STAFF USERS ====================
     public function staffIndex()
     {
         $users = User::where('role', 'staff')->get();
@@ -174,7 +161,6 @@ class UserController extends Controller
             'email' => $validated['email'],
         ];
 
-        // Jika password diisi, tambahkan ke update data
         if (!empty($validated['password'])) {
             $updateData['password'] = Hash::make($validated['password']);
             $updateData['password_changed'] = true;
@@ -193,17 +179,7 @@ class UserController extends Controller
 
     public function staffExport()
     {
-        $users = User::where('role', 'staff')->get();
-
-        $csv = "Nama,Email,Password\n";
-        foreach ($users as $u) {
-            $passwordDisplay = $u->password_changed ? 'Password telah diubah' : $u->initial_password;
-            $csv .= "{$u->name},{$u->email},\"$passwordDisplay\"\n";
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename=staff.csv');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AdminRoleStaffExport, 'Kelola_Staff.xlsx');
     }
 }
 

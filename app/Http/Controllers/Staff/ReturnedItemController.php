@@ -71,7 +71,6 @@ class ReturnedItemController extends Controller
 
         // Restore stock when item is returned
         $itemStock = ItemStock::findOrFail($borrowed->item_id);
-        $itemStock->increment('total_stock', $borrowed->total_item);
         $itemStock->decrement('total_borrowed', $borrowed->total_item);
 
         return redirect('/staff/returned-items')
@@ -101,45 +100,6 @@ class ReturnedItemController extends Controller
      */
     public function export()
     {
-        $returned = ReturnedItem::where('staff_id', Auth::id())
-            ->with(['borrowed', 'borrowed.item'])
-            ->latest()
-            ->get();
-
-        $filename = 'Pengembalian Barang.csv';
-
-        return response()->streamDownload(function () use ($returned) {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'No',
-                'Nama Barang',
-                'Kategori',
-                'Nama Peminjam',
-                'Tanggal Peminjaman',
-                'Jam Peminjaman',
-                'Tanggal Pengembalian',
-                'Jam Pengembalian',
-                'Catatan',
-            ]);
-
-            foreach ($returned->values() as $index => $r) {
-                fputcsv($handle, [
-                    $index + 1,
-                    $r->borrowed->item->item_name,
-                    $r->borrowed->item->category->name,
-                    $r->borrowed->name_of_borrower,
-                    $r->borrowed->date,
-                    $r->borrowed->borrow_time ?? '-',
-                    $r->return_date,
-                    $r->return_time ?? '-',
-                    $r->notes ?? '-',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\ReturnedItemsExport, 'Pengembalian_Barang.xlsx');
     }
 }

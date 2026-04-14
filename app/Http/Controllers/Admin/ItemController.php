@@ -81,16 +81,6 @@ class ItemController extends Controller
     
     public function export()
     {
-        $items = ItemStock::with('category')->withCount('borrowed')->get();
-
-        $csv = "Nama,Kategori,Stok,Rusak,Stok Tersedia,Dipinjam\n";
-
-        foreach ($items as $i) {
-            $csv .= "{$i->item_name},{$i->category->name},{$i->total_stock},{$i->total_repaired},{$i->available_stock},{$i->borrowed_count}\n";
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename=items.csv');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\AdminItemsExport, 'Data_Barang.xlsx');
     }
 }
